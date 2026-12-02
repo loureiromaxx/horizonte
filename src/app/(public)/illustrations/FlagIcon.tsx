@@ -1,0 +1,5 @@
+export default function FlagIcon() {
+  return (
+    <svg className="mx-auto mb-4" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#13242C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+  );
+}
