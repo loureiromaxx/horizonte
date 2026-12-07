@@ -4,12 +4,6 @@ import { listarMetas } from "../lib/metas-storage.js";
 import { formatarMoeda, formatarPrevisao } from "../lib/formatadores.js";
 import { calcularPlanoCompleto } from "../lib/calculos.js";
 
-const plano = carregarPlano();
-const metas = listarMetas();
-
-console.log("Dados do plano carregados: ", plano);
-console.log("Metas carregadas: ", metas);
-
 function renderizarIndicadores(dados) {
   const calculos = calcularPlanoCompleto(dados);
 
@@ -75,5 +69,19 @@ function renderizarProximasMetas(listaMetas) {
     }).join("");
 }
 
-renderizarIndicadores(plano);
-renderizarProximasMetas(metas);
+function atualizarDashboard() {
+  renderizarIndicadores(carregarPlano());
+  renderizarProximasMetas(listarMetas());
+}
+
+atualizarDashboard();
+
+window.addEventListener("pageshow", (evento) => {
+  if (evento.persisted) atualizarDashboard();
+});
+
+window.addEventListener("storage", (evento) => {
+  if (evento.key === null || evento.key === "horizonte:plano" || evento.key === "metas") {
+    atualizarDashboard();
+  }
+});
