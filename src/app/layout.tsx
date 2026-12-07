@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
-import "../style.css";
+import { DM_Sans, Bricolage_Grotesque } from "next/font/google";
+import "./globals.css";
+import type { ReactNode } from "react";
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
 
 export const metadata: Metadata = {
-  title: "Dashboard | Horizonte",
-  description: "Acompanhe seu plano de independência financeira.",
+  title: "Horizonte",
+  description: "Planejamento financeiro para o seu futuro.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-screen bg-paper font-sans text-ink">{children}</body>
+      <body className={`${dmSans.variable} ${bricolage.variable} min-h-screen bg-paper font-sans text-ink`}>
+        {children}
+      </body>
     </html>
   );
 }

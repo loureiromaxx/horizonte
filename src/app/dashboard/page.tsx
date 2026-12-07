@@ -80,8 +80,8 @@ export default function DashboardPage() {
         </a>
         <nav className="order-last flex basis-full justify-between gap-1.5 lg:order-none lg:flex-1 lg:justify-center lg:gap-8">
           <a href="/dashboard" className="border-b-[3px] border-sun px-2 py-2 text-sm font-bold text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Dashboard</a>
-          <a href="/pages/simulador.html" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Simulador</a>
-          <a href="/pages/metas.html" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Metas</a>
+          <a href="/simulador" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Simulador</a>
+          <a href="/metas" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Metas</a>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2.5 text-sm sm:text-base">
           <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-sea text-sm font-bold text-white">U</span>
@@ -132,7 +132,7 @@ export default function DashboardPage() {
                 anosAteMeta={projecao.anosAteMeta}
               />
             </div>
-            <a href="/pages/simulador.html" className="text-sm font-bold text-sea underline underline-offset-2">
+            <a href="/simulador" className="text-sm font-bold text-sea underline underline-offset-2">
               Abrir no simulador
             </a>
           </section>
@@ -142,7 +142,7 @@ export default function DashboardPage() {
             <div className="flex flex-col gap-5">
               {metasParaExibir.map((meta) => <MetaCard key={meta.id ?? meta.nome} meta={meta} />)}
             </div>
-            <a href="/pages/metas.html" className="text-sm font-bold text-sea underline underline-offset-2">
+            <a href="/metas" className="text-sm font-bold text-sea underline underline-offset-2">
               Ver todas as metas
             </a>
           </section>

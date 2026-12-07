@@ -2,14 +2,10 @@
   "name": "horizonte",
   "version": "1.0.0",
   "description": "",
-  "main": "main.js",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "dev:next": "next dev -p 3001",
-    "build:next": "next build",
-    "start:next": "next start -p 3001"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
   },
   "repository": {
     "type": "git",
