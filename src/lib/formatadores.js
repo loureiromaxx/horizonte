@@ -1,5 +1,10 @@
+
 export function formatarMoeda(valor) {
-  return Number(valor).toLocaleString("pt-BR", {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) return "—";
+
+  return numero.toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
     maximumFractionDigits: 0,
@@ -7,11 +12,21 @@ export function formatarMoeda(valor) {
 }
 
 export function formatarPrevisao(dataStr) {
-  if (!dataStr) return "";
+  if (typeof dataStr !== "string") return "";
 
-  const [ano, mes] = dataStr.split("-");
-  const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-  const nomeMes = meses[Number(mes) - 1] || mes;
-  
-  return `Previsão: ${nomeMes}/${ano}`;
+  const correspondencia = dataStr.match(/^(\d{4})-(\d{2})$/);
+
+  if (!correspondencia) return "";
+
+  const [, ano, mes] = correspondencia;
+  const numeroMes = Number(mes);
+
+  const meses = [
+    "jan", "fev", "mar", "abr", "mai", "jun",
+    "jul", "ago", "set", "out", "nov", "dez"
+  ];
+
+  if (numeroMes < 1 || numeroMes > 12) return "";
+
+  return `Previsão: ${meses[numeroMes - 1]}/${ano}`;
 }

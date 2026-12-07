@@ -1,7 +1,8 @@
-import {carregarPlano} from "../lib/plano-storage.js";
-import {listarMetas} from "../lib/metas-storage.js";
-import {formatarMoeda, formatarPrevisao} from "../lib/formatadores.js";
-import {calcularPlanoCompleto} from "../lib/calculos.js";
+
+import { carregarPlano } from "../lib/plano-storage.js";
+import { listarMetas } from "../lib/metas-storage.js";
+import { formatarMoeda, formatarPrevisao } from "../lib/formatadores.js";
+import { calcularPlanoCompleto } from "../lib/calculos.js";
 
 const plano = carregarPlano();
 const metas = listarMetas();
@@ -15,7 +16,11 @@ function renderizarIndicadores(dados) {
   const dataChegada = calculos.anoChegada === null
     ? "—"
     : `${calculos.mesDoAno}/${calculos.anoChegada}`;
-  const idadeChegada = calculos.idadeNaMeta === null ? "—" : `aos ${calculos.idadeNaMeta} anos`;
+
+  const idadeChegada = calculos.idadeNaMeta === null
+    ? "—"
+    : `aos ${calculos.idadeNaMeta} anos`;
+
   const anosRestantes = calculos.anosAteMeta ?? "—";
 
   document.getElementById("indicador-patrimonio").textContent = formatarMoeda(dados.patrimonio);
@@ -25,24 +30,25 @@ function renderizarIndicadores(dados) {
   document.getElementById("indicador-idade").textContent = idadeChegada;
 
   const Anos = document.getElementById("anos-restantes");
+
   if (Anos) {
     Anos.textContent = anosRestantes;
   }
 }
 
-const METAS_PADRAO = [
-  { nome: "Reserva de emergência", valorAtual: 8000, valorMeta: 15000, dataDesejada: "2027-04" },
-  { nome: "Primeiros R$ 50 mil", valorAtual: 8000, valorMeta: 50000, dataDesejada: "2029-06" },
-  { nome: "R$ 250 mil", valorAtual: 8000, valorMeta: 250000, dataDesejada: "2038-09" },
-];
-
 function renderizarProximasMetas(listaMetas) {
   const container = document.getElementById("container-proximas-metas");
+
   if (!container) {
     return;
   }
 
-  const metasParaExibir = listaMetas.length > 0 ? listaMetas.slice(0, 3) : METAS_PADRAO;
+  const metasParaExibir = listaMetas.slice(0, 3);
+
+  if (metasParaExibir.length === 0) {
+    container.textContent = "Você ainda não possui metas cadastradas.";
+    return;
+  }
 
   container.innerHTML = metasParaExibir
     .map((meta) => {
@@ -50,7 +56,7 @@ function renderizarProximasMetas(listaMetas) {
 
       if (meta.valorMeta > 0) {
         progresso = Math.min(100, Math.round((meta.valorAtual / meta.valorMeta) * 100));
-      }else{
+      } else {
         progresso = 0;
       }
 

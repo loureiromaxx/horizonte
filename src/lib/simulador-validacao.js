@@ -1,44 +1,84 @@
-export function validarDados({ idadeInput, patrimonioInput, rendaInput, inflacaoInput }) {
+
+export function validarDados({
+  idadeInput,
+  patrimonioInput,
+  rendaInput,
+  inflacaoInput,
+  rendimentoInput,
+  aporteInput,
+}) {
   const erros = {};
+
   const idade = idadeInput.value;
   const patrimonio = patrimonioInput.value;
   const renda = rendaInput.value;
   const inflacao = inflacaoInput.value;
+  const rendimento = rendimentoInput.value;
+  const aporte = aporteInput.value;
 
-  if (idade === "" || Number.isNaN(Number(idade))) {
+  // Idade
+  if (idade === "" || !Number.isFinite(Number(idade))) {
     erros.idade = "Insira sua idade.";
   } else if (!Number.isInteger(Number(idade))) {
     erros.idade = "Insira uma idade inteira.";
-  } else if (Number(idade) < 16 || Number(idade) > 120) {
-    erros.idade = "Insira uma idade entre 16 e 120 anos.";
+  } else if (Number(idade) < 16 || Number(idade) > 100) {
+    erros.idade = "Insira uma idade entre 16 e 100 anos.";
   }
 
-  if (patrimonio === "" || Number.isNaN(Number(patrimonio))) {
+  // Patrimônio
+  if (patrimonio === "" || !Number.isFinite(Number(patrimonio))) {
     erros.patrimonio = "Insira o seu patrimônio atual.";
   } else if (Number(patrimonio) < 0) {
-    erros.patrimonio = "Insira um patrimônio positivo.";
+    erros.patrimonio = "Insira um patrimônio igual ou maior que zero.";
   }
 
-  if (renda === "" || Number.isNaN(Number(renda))) {
+  // Renda mensal
+  if (renda === "" || !Number.isFinite(Number(renda))) {
     erros.renda = "Insira a renda mensal desejada.";
   } else if (Number(renda) <= 0) {
     erros.renda = "Insira uma renda mensal positiva.";
   }
 
-  if (inflacao === "" || Number.isNaN(Number(inflacao))) {
+  // Inflação anual
+  if (inflacao === "" || !Number.isFinite(Number(inflacao))) {
     erros.inflacao = "Insira a inflação anual.";
+  } else if (Number(inflacao) < 0) {
+    erros.inflacao = "A inflação não pode ser negativa.";
+  }
+
+  // Rendimento anual
+  if (rendimento === "" || !Number.isFinite(Number(rendimento))) {
+    erros.rendimento = "Insira o rendimento anual.";
+  } else if (Number(rendimento) <= 0) {
+    erros.rendimento = "O rendimento anual deve ser maior que zero.";
+  }
+
+  // Aporte mensal
+  if (aporte === "" || !Number.isFinite(Number(aporte))) {
+    erros.aporte = "Insira o aporte mensal.";
+  } else if (Number(aporte) < 0) {
+    erros.aporte = "O aporte não pode ser negativo.";
   }
 
   return erros;
 }
 
 function exibirErro(input, mensagem, posicao = "append") {
+  if (!input) return;
+
   const label = document.querySelector(`label[for="${input.id}"]`);
+
+  if (!label) return;
+
   let erro = label.querySelector(".mensagem-erro");
 
   if (!erro) {
     erro = document.createElement("small");
-    erro.setAttribute("class", "mensagem-erro block mt-1 text-xs font-medium text-red-600");
+
+    erro.setAttribute(
+      "class",
+      "mensagem-erro block mt-1 text-xs font-medium text-red-600"
+    );
 
     if (posicao === "before") {
       const detalhe = label.querySelector("small");
@@ -52,7 +92,12 @@ function exibirErro(input, mensagem, posicao = "append") {
 }
 
 function limparErro(input) {
+  if (!input) return;
+
   const label = document.querySelector(`label[for="${input.id}"]`);
+
+  if (!label) return;
+
   const erro = label.querySelector(".mensagem-erro");
 
   if (erro) {
@@ -61,27 +106,20 @@ function limparErro(input) {
 }
 
 export function exibirMsgErro(erros, dados) {
-  if ("idade" in erros) {
-    exibirErro(dados.idadeInput, erros.idade);
-  } else {
-    limparErro(dados.idadeInput);
-  }
+  const campos = [
+    ["idade", dados.idadeInput],
+    ["patrimonio", dados.patrimonioInput],
+    ["renda", dados.rendaInput],
+    ["inflacao", dados.inflacaoInput],
+    ["rendimento", dados.rendimentoInput],
+    ["aporte", dados.aporteInput],
+  ];
 
-  if ("patrimonio" in erros) {
-    exibirErro(dados.patrimonioInput, erros.patrimonio);
-  } else {
-    limparErro(dados.patrimonioInput);
-  }
-
-  if ("renda" in erros) {
-    exibirErro(dados.rendaInput, erros.renda);
-  } else {
-    limparErro(dados.rendaInput);
-  }
-
-  if ("inflacao" in erros) {
-    exibirErro(dados.inflacaoInput, erros.inflacao, "before");
-  } else {
-    limparErro(dados.inflacaoInput);
-  }
+  campos.forEach(([campo, input]) => {
+    if (campo in erros) {
+      exibirErro(input, erros[campo], campo === "inflacao" ? "before" : "append");
+    } else {
+      limparErro(input);
+    }
+  });
 }
