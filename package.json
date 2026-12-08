@@ -1,26 +1,38 @@
 {
-  "name": "horizonte-next",
-  "version": "0.1.0",
-  "private": true,
+  "name": "horizonte",
+  "version": "1.0.0",
+  "description": "",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "next start"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/loureiromaxx/horizonte.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/loureiromaxx/horizonte/issues"
+  },
+  "homepage": "https://loureiromaxx.github.io/horizonte/",
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.32",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.4"
   },
   "dependencies": {
-    "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.3",
+    "chart.js": "^4.5.1",
+    "next": "^14.2.35",
+    "react": "^18.3.1",
+    "react-chartjs-2": "^5.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^4.3.3"
   }
 }

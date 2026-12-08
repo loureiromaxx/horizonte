@@ -12,15 +12,15 @@ export default function Navbar() {
   return (
     <>
       <nav className="hidden justify-center gap-8 text-base md:flex" aria-label="Seções">
-        <Link 
-        href="#como-funciona" 
+        <Link
+        href="#como-funciona"
         className="transition-colors hover:text-sea"
         onClick={(e) => handleClickNavbar(e, 'como-funciona')}
         >
             Como funciona
         </Link>
-        <Link 
-        href="#recursos" 
+        <Link
+        href="#recursos"
         className="transition-colors hover:text-sea"
         onClick={(e) => handleClickNavbar(e, 'recursos')}
         >
