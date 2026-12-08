@@ -24,7 +24,7 @@ export default function Home() {
       <div className="min-w-0 rounded-[20px] border border-line bg-white p-6 shadow-[0_24px_48px_-28px_rgba(19,63,85,0.28)] sm:px-7">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-mut">Simulador · Seu plano</p>
         <h2 className="mb-3.5 mt-1 font-display text-[26px] font-bold tracking-tight sm:text-[28px]">Chegada prevista: dez/2057 <span className="ml-1 font-sans text-[17px] font-semibold text-mut">em 31 anos</span></h2>
-        
+
         <MainProjectionChart />
       </div>
 

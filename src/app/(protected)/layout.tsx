@@ -5,7 +5,9 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   return (
     <MetaProvider>
       <h1>Header Protegida</h1>
-      {children}
+      <div className="min-h-screen bg-paper font-sans text-ink">
+        {children}
+      </div>
       <Footer />
     </MetaProvider>
   );

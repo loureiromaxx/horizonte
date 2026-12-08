@@ -1,6 +1,6 @@
 {
-  "name": "horizonte-next",
-  "version": "0.1.0",
+  "name": "horizonte",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -11,12 +11,17 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@hookform/resolvers": "^7.0.12",
+    "chart.js": "^4.5.1",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-chartjs-2": "^5.3.1",
+    "react-dom": "19.3.0",
+    "react-hook-form": "^7.93.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -26,3 +31,4 @@
     "typescript": "^5"
   }
 }
+

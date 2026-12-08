@@ -17,10 +17,10 @@ export const metadata: Metadata = {
   description: "Planejamento financeiro para o seu futuro.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className={`${dmSans.variable} ${bricolage.variable}`}> 
+      <body className={`${dmSans.variable} ${bricolage.variable}`}>
         {children}
       </body>
     </html>
