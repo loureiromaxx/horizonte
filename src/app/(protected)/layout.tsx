@@ -1,11 +1,12 @@
 import Footer from "@/components/Footer";
+import { MetaProvider } from "../_context/MetaContext";
 
-export default function ProtectedLayout({ children }: LayoutProps<"/">) {
+export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div>
-        <h1>Header Protegida</h1>
-        {children}
-        <Footer />
-    </div>
+    <MetaProvider>
+      <h1>Header Protegida</h1>
+      {children}
+      <Footer />
+    </MetaProvider>
   );
 }

@@ -2,7 +2,7 @@ import Logo from "@/components/Logo";
 import Navbar from "./Navbar";
 import Footer from "@/components/Footer";
 
-export default function PublicLayout({ children }: LayoutProps<"/">) {
+export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="bg-no-repeat bg-[radial-gradient(ellipse_900px_520px_at_50%_0,#FDF1DC,transparent_70%)] min-h-screen bg-paper-dark font-sans text-ink antialiased">
         <header className="sticky top-0 z-40 bg-paper-dark/85 backdrop-blur-md">
