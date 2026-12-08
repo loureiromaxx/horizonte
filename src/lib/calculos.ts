@@ -1,5 +1,33 @@
+import type { Plano } from "@/types/plano";
 
-export function calcularRentabilidadeRealAnual(rendimentoAnual, inflacaoAnual) {
+export type ResultadoSimulacao = {
+  atingiuMeta: boolean;
+  mesesAteMeta: number | null;
+  anosAteMeta: number | null;
+  idadeNaMeta: number | null;
+  totalAportado: number | null;
+  mesDoAno: string | null;
+  anoChegada: number | null;
+};
+
+export type PlanoCalculado = {
+  erro?: string;
+  rentabilidadeRealAnual: number | null;
+  rentabilidadeRealMensal: number | null;
+  patrimonioMeta: number | null;
+  mesesAteMeta: number | null;
+  mesDoAno: string | null;
+  anosAteMeta: number | null;
+  idadeNaMeta: number | null;
+  anoChegada: number | null;
+  totalAportado: number | null;
+  patrimonio5Anos: number[];
+};
+
+export function calcularRentabilidadeRealAnual(
+  rendimentoAnual: number,
+  inflacaoAnual: number
+): number | null {
   if (
     !Number.isFinite(rendimentoAnual) ||
     !Number.isFinite(inflacaoAnual) ||
@@ -12,11 +40,14 @@ export function calcularRentabilidadeRealAnual(rendimentoAnual, inflacaoAnual) {
   const rendimento = rendimentoAnual / 100;
   const inflacao = inflacaoAnual / 100;
 
-  return ((1 + rendimento) / (1 + inflacao)) - 1;
+  return (1 + rendimento) / (1 + inflacao) - 1;
 }
 
-export function calcularRentabilidadeRealMensal(rentabilidadeRealAnual) {
+export function calcularRentabilidadeRealMensal(
+  rentabilidadeRealAnual: number | null
+): number | null {
   if (
+    rentabilidadeRealAnual === null ||
     !Number.isFinite(rentabilidadeRealAnual) ||
     rentabilidadeRealAnual <= -1
   ) {
@@ -26,10 +57,14 @@ export function calcularRentabilidadeRealMensal(rentabilidadeRealAnual) {
   return Math.pow(1 + rentabilidadeRealAnual, 1 / 12) - 1;
 }
 
-export function calcularPatrimonioMeta(rendaMensal, rentabilidadeRealAnual) {
+export function calcularPatrimonioMeta(
+  rendaMensal: number,
+  rentabilidadeRealAnual: number | null
+): number | null {
   if (
     !Number.isFinite(rendaMensal) ||
     rendaMensal <= 0 ||
+    rentabilidadeRealAnual === null ||
     !Number.isFinite(rentabilidadeRealAnual) ||
     rentabilidadeRealAnual <= 0
   ) {
@@ -40,10 +75,10 @@ export function calcularPatrimonioMeta(rendaMensal, rentabilidadeRealAnual) {
 }
 
 export function calcularProximoMes(
-  patrimonioAtual,
-  aporteMensal,
-  rentabilidadeMensal
-) {
+  patrimonioAtual: number,
+  aporteMensal: number,
+  rentabilidadeMensal: number
+): number | null {
   if (
     !Number.isFinite(patrimonioAtual) ||
     !Number.isFinite(aporteMensal) ||
@@ -55,19 +90,17 @@ export function calcularProximoMes(
     return null;
   }
 
-  // Mantém a precisão durante a simulação.
-  // O arredondamento será feito somente na apresentação.
   return patrimonioAtual * (1 + rentabilidadeMensal) + aporteMensal;
 }
 
 export function simularAteMeta(
-  patrimonioInicial,
-  aporteMensal,
-  rentabilidadeMensal,
-  patrimonioMeta,
-  idadeAtual
-) {
-  const resultadoFalha = {
+  patrimonioInicial: number,
+  aporteMensal: number,
+  rentabilidadeMensal: number,
+  patrimonioMeta: number,
+  idadeAtual: number
+): ResultadoSimulacao {
+  const resultadoFalha: ResultadoSimulacao = {
     atingiuMeta: false,
     mesesAteMeta: null,
     anosAteMeta: null,
@@ -94,21 +127,20 @@ export function simularAteMeta(
 
   let patrimonio = patrimonioInicial;
   let meses = 0;
-
-  // Limite de 45 anos.
   const LIMITE_MAXIMO_MESES = 45 * 12;
 
   while (patrimonio < patrimonioMeta && meses < LIMITE_MAXIMO_MESES) {
-    patrimonio = calcularProximoMes(
+    const proximo = calcularProximoMes(
       patrimonio,
       aporteMensal,
       rentabilidadeMensal
     );
 
-    if (!Number.isFinite(patrimonio)) {
+    if (proximo === null || !Number.isFinite(proximo)) {
       return resultadoFalha;
     }
 
+    patrimonio = proximo;
     meses++;
   }
 
@@ -123,13 +155,10 @@ export function simularAteMeta(
   dataChegada.setMonth(dataChegada.getMonth() + meses);
 
   const mesDoAno = dataChegada
-    .toLocaleString('pt-BR', { month: 'short' })
-    .replace('.', '');
+    .toLocaleString("pt-BR", { month: "short" })
+    .replace(".", "");
 
-  // Considera apenas os anos completos transcorridos.
   const idadeNaMeta = idadeAtual + Math.floor(meses / 12);
-
-  const totalAportado = aporteMensal * meses;
 
   return {
     atingiuMeta: true,
@@ -138,16 +167,16 @@ export function simularAteMeta(
     mesDoAno,
     anoChegada: dataChegada.getFullYear(),
     idadeNaMeta,
-    totalAportado,
+    totalAportado: aporteMensal * meses,
   };
 }
 
 export function calcularPatrimonio(
-  patrimonioInicial,
-  aporteMensal,
-  rentabilidadeMensal,
-  anos
-) {
+  patrimonioInicial: number,
+  aporteMensal: number,
+  rentabilidadeMensal: number,
+  anos: number
+): number[] {
   if (
     !Number.isFinite(patrimonioInicial) ||
     !Number.isFinite(aporteMensal) ||
@@ -162,20 +191,21 @@ export function calcularPatrimonio(
   }
 
   let patrimonioAtual = patrimonioInicial;
-  const patrimonioAnual = [patrimonioAtual];
-
+  const patrimonioAnual: number[] = [patrimonioAtual];
   const meses = Math.floor(anos * 12);
 
   for (let mes = 1; mes <= meses; mes++) {
-    patrimonioAtual = calcularProximoMes(
+    const proximo = calcularProximoMes(
       patrimonioAtual,
       aporteMensal,
       rentabilidadeMensal
     );
 
-    if (!Number.isFinite(patrimonioAtual)) {
+    if (proximo === null || !Number.isFinite(proximo)) {
       return [];
     }
+
+    patrimonioAtual = proximo;
 
     if (mes % 12 === 0) {
       patrimonioAnual.push(patrimonioAtual);
@@ -186,11 +216,11 @@ export function calcularPatrimonio(
 }
 
 export function calcularAporteNecessario(
-  patrimonioMeta,
-  patrimonioAtual,
-  rentabilidadeMensal,
-  meses
-) {
+  patrimonioMeta: number,
+  patrimonioAtual: number,
+  rentabilidadeMensal: number,
+  meses: number
+): number | null {
   if (
     !Number.isFinite(patrimonioMeta) ||
     !Number.isFinite(patrimonioAtual) ||
@@ -206,19 +236,16 @@ export function calcularAporteNecessario(
 
   const fator = Math.pow(1 + rentabilidadeMensal, meses);
 
-  // O patrimônio atual já é suficiente para alcançar a meta.
   if (patrimonioAtual * fator >= patrimonioMeta) {
     return 0;
   }
 
-  // Caso não exista rentabilidade.
   if (rentabilidadeMensal === 0) {
     return (patrimonioMeta - patrimonioAtual) / meses;
   }
 
   const numerador =
     (patrimonioMeta - patrimonioAtual * fator) * rentabilidadeMensal;
-
   const denominador = fator - 1;
 
   if (denominador === 0) {
@@ -231,16 +258,14 @@ export function calcularAporteNecessario(
     return null;
   }
 
-  // Arredonda para cima para evitar ficar abaixo do necessário.
   return Math.ceil(aporte * 100) / 100;
 }
 
-// Mantida para compatibilidade com os arquivos antigos.
 export function calcularAporte25Anos(
-  patrimonioMeta,
-  patrimonioAtual,
-  rentabilidadeMensal
-) {
+  patrimonioMeta: number,
+  patrimonioAtual: number,
+  rentabilidadeMensal: number
+): number | null {
   return calcularAporteNecessario(
     patrimonioMeta,
     patrimonioAtual,
@@ -249,8 +274,9 @@ export function calcularAporte25Anos(
   );
 }
 
-export function calcularPlanoCompleto(dados = {}) {
-  // O operador ?? preserva valores iguais a zero.
+export function calcularPlanoCompleto(
+  dados: Partial<Plano> = {}
+): PlanoCalculado {
   const renda = Number(dados.renda ?? 5000);
   const idade = Number(dados.idade ?? 22);
   const patrimonio = Number(dados.patrimonio ?? 8000);
@@ -274,7 +300,7 @@ export function calcularPlanoCompleto(dados = {}) {
 
   if (!dadosValidos) {
     return {
-      erro: 'Os dados informados são inválidos.',
+      erro: "Os dados informados são inválidos.",
       rentabilidadeRealAnual: null,
       rentabilidadeRealMensal: null,
       patrimonioMeta: null,
@@ -292,54 +318,45 @@ export function calcularPlanoCompleto(dados = {}) {
     rendimento,
     inflacao
   );
-
   const rentabilidadeRealMensal = calcularRentabilidadeRealMensal(
     rentabilidadeRealAnual
   );
-
   const patrimonioMetaCalculado = calcularPatrimonioMeta(
     renda,
     rentabilidadeRealAnual
   );
-
-  const patrimonioMeta = Number.isFinite(patrimonioMetaCalculado)
-    ? patrimonioMetaCalculado
-    : null;
+  const patrimonioMeta =
+    patrimonioMetaCalculado !== null && Number.isFinite(patrimonioMetaCalculado)
+      ? patrimonioMetaCalculado
+      : null;
 
   const simulacao = simularAteMeta(
     patrimonio,
     aporte,
-    rentabilidadeRealMensal,
-    patrimonioMeta,
+    rentabilidadeRealMensal ?? Number.NaN,
+    patrimonioMeta ?? Number.NaN,
     idade
   );
 
   const anosAteMeta = simulacao.anosAteMeta;
-  const anoChegada = simulacao.anoChegada ?? null;
-
-  // Projeta até 15 anos depois da meta, respeitando o limite de 45 anos.
-  const anosProjecao = Math.min(
-    45,
-    (anosAteMeta ?? 30) + 15
-  );
+  const anosProjecao = Math.min(45, (anosAteMeta ?? 30) + 15);
 
   const patrimonio5Anos = calcularPatrimonio(
     patrimonio,
     aporte,
-    rentabilidadeRealMensal,
+    rentabilidadeRealMensal ?? Number.NaN,
     anosProjecao
   );
 
   return {
     rentabilidadeRealAnual,
     rentabilidadeRealMensal,
-    patrimonioMeta:
-      patrimonioMeta === null ? null : Math.round(patrimonioMeta),
+    patrimonioMeta: patrimonioMeta === null ? null : Math.round(patrimonioMeta),
     mesesAteMeta: simulacao.mesesAteMeta,
     mesDoAno: simulacao.mesDoAno,
     anosAteMeta,
     idadeNaMeta: simulacao.idadeNaMeta,
-    anoChegada,
+    anoChegada: simulacao.anoChegada,
     totalAportado: simulacao.totalAportado,
     patrimonio5Anos,
   };
