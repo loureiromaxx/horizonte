@@ -4,11 +4,8 @@ import Footer from "@/components/Footer";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import AuthModal from "@/components/auth/AuthModal";
 import Navbar from "./Navbar";
-import type { ReactNode } from "react";
 
-export default function PublicLayout({
-  children,
-}: Readonly<{ children: ReactNode }>) {
+export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <div className="bg-no-repeat bg-[radial-gradient(ellipse_900px_520px_at_50%_0,#FDF1DC,transparent_70%)] min-h-screen bg-paper-dark font-sans text-ink antialiased">

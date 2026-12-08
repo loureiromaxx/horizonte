@@ -1,11 +1,14 @@
 import Footer from "@/components/Footer";
-import type { ReactNode } from "react";
+import { MetaProvider } from "../_context/MetaContext";
 
-export default function ProtectedLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div>
+    <MetaProvider>
+      <h1>Header Protegida</h1>
+      <div className="min-h-screen bg-paper font-sans text-ink">
         {children}
-        <Footer />
-    </div>
+      </div>
+      <Footer />
+    </MetaProvider>
   );
 }

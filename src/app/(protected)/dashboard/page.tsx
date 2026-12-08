@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { DashboardChart } from "../../components/DashboardChart";
-import { calcularPlanoCompleto, HORIZONTE_PROJECAO_ANOS } from "../../lib/dashboard-calculos";
-import { carregarPlano, listarMetas, PLANO_PADRAO } from "../../lib/dashboard-data";
-import type { Meta, Plano } from "../../lib/dashboard-types";
+import { DashboardChart } from "@/components/DashboardChart";
+import { calcularPlanoCompleto, HORIZONTE_PROJECAO_ANOS } from "@/lib/dashboard-calculos";
+import { carregarPlano, listarMetas, PLANO_PADRAO } from "@/lib/dashboard-data";
+import type { Meta, Plano } from "@/lib/dashboard-types";
+import Link from "next/link";
 
 const METAS_PADRAO: Meta[] = [
   { nome: "Reserva de emergência", valorAtual: 8000, valorMeta: 15000, dataDesejada: "2027-04" },
@@ -61,7 +62,7 @@ export default function DashboardPage() {
 
   if (!carregado) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-[1440px] items-center justify-center p-6">
+      <main className="mx-auto flex min-h-screen w-full max-w-360 items-center justify-center p-6">
         <p className="text-mut">Carregando seu painel...</p>
       </main>
     );
@@ -70,18 +71,18 @@ export default function DashboardPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-white px-4 py-3 sm:px-6 lg:flex-nowrap lg:gap-12 lg:px-14 lg:py-0">
-        <a href="/" className="inline-flex min-w-0 items-center gap-2.5 no-underline">
+        <Link href="/" className="inline-flex min-w-0 items-center gap-2.5 no-underline">
           <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
             <circle cx="14" cy="14" r="14" fill="#133F55" />
             <path d="M5 17.5h18" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
             <path d="M8.5 17.5a5.5 5.5 0 0 1 11 0" fill="#F0A33B" />
           </svg>
           <span className="font-display text-[22px] font-bold tracking-tight">Horizonte</span>
-        </a>
+        </Link>
         <nav className="order-last flex basis-full justify-between gap-1.5 lg:order-none lg:flex-1 lg:justify-center lg:gap-8">
-          <a href="/dashboard" className="border-b-[3px] border-sun px-2 py-2 text-sm font-bold text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Dashboard</a>
-          <a href="/simulador" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Simulador</a>
-          <a href="/metas" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Metas</a>
+          <Link href="/dashboard" className="border-b-[3px] border-sun px-2 py-2 text-sm font-bold text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Dashboard</Link>
+          <Link href="/simulador" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Simulador</Link>
+          <Link href="/metas" className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6">Metas</Link>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2.5 text-sm sm:text-base">
           <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-sea text-sm font-bold text-white">U</span>
@@ -132,9 +133,9 @@ export default function DashboardPage() {
                 anosAteMeta={projecao.anosAteMeta}
               />
             </div>
-            <a href="/simulador" className="text-sm font-bold text-sea underline underline-offset-2">
+            <Link href="/simulador" className="text-sm font-bold text-sea underline underline-offset-2">
               Abrir no simulador
-            </a>
+            </Link>
           </section>
 
           <section className="flex min-w-0 flex-col gap-5 rounded-xl border border-line bg-white p-5 sm:p-7">
@@ -142,9 +143,9 @@ export default function DashboardPage() {
             <div className="flex flex-col gap-5">
               {metasParaExibir.map((meta) => <MetaCard key={meta.id ?? meta.nome} meta={meta} />)}
             </div>
-            <a href="/metas" className="text-sm font-bold text-sea underline underline-offset-2">
+            <Link href="/metas" className="text-sm font-bold text-sea underline underline-offset-2">
               Ver todas as metas
-            </a>
+            </Link>
           </section>
         </div>
       </main>
