@@ -26,6 +26,7 @@
     "vite": "^8.3.4"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.3",
     "chart.js": "^4.5.1",
@@ -33,6 +34,8 @@
     "react": "^18.3.1",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^18.3.1",
-    "tailwindcss": "^4.3.3"
+    "react-hook-form": "^7.93.0",
+    "tailwindcss": "^4.3.3",
+    "zod": "^4.6.7"
   }
 }
