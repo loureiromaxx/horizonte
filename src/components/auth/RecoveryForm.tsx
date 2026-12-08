@@ -28,7 +28,7 @@ export default function RecoveryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <p className="text-sm text-mut">
         Informe o e-mail associado à sua conta. Você poderá receber um link
         para redefinir sua senha quando a integração estiver pronta.
