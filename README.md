@@ -96,8 +96,8 @@ npm install
 Crie um arquivo `.env.local` na raiz do projeto e configure as credenciais públicas do Supabase:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=URL_DO_PROJETO
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=CHAVE_PUBLICA
+NEXT_PUBLIC_SUPABASE_URL=https://mhjvlmouympnuordtkud.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_R4FEmpgdZQom2EoGCJeBdg_DSVqFfGT
 ```
 
 Os valores devem ser obtidos nas configurações do projeto Supabase. Não compartilhe chaves secretas nem inclua o arquivo `.env.local` no repositório.
