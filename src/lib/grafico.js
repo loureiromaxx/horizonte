@@ -1,28 +1,32 @@
 import Chart from 'chart.js/auto';
-import { calcularPlanoCompleto } from './calculos'
-import { carregarPlano } from './plano-storage';
+import { calcularPlanoCompleto } from './calculos.js';
+import { carregarPlano } from './plano-storage.js';
 
-const plano = carregarPlano();
-const projecao = calcularPlanoCompleto(plano);
-const patrimonio = projecao.patrimonio5Anos;
-const patrimonioMeta = projecao.patrimonioMeta;
-const limiteAnos = (projecao.anosAteMeta ?? 30) + 15;
+let grafico;
 
-const metaAtingida = patrimonioMeta === null ? null : patrimonio.find(elemento => elemento >= patrimonioMeta);
+function renderizarGrafico() {
+  const canvas = document.querySelector('canvas');
+  if (!canvas) return;
 
-const metaFixa = patrimonioMeta === null ? [] : patrimonio
-.map((v, i) => ({ x: i, y: patrimonioMeta }))
-.filter(ponto => ponto.x <= limiteAnos);
+  const projecao = calcularPlanoCompleto(carregarPlano());
+  const patrimonio = projecao.patrimonio5Anos;
+  const patrimonioMeta = projecao.patrimonioMeta;
+  const limiteAnos = (projecao.anosAteMeta ?? 30) + 15;
+  const metaAtingida = patrimonioMeta === null
+    ? null
+    : patrimonio.find((valor) => valor >= patrimonioMeta);
+  const metaFixa = patrimonioMeta === null
+    ? []
+    : patrimonio
+      .map((valor, ano) => ({ x: ano, y: patrimonioMeta }))
+      .filter((ponto) => ponto.x <= limiteAnos);
 
-const ctx = document.querySelector('canvas');
-console.log(ctx);
-
-new Chart(ctx, {
+  grafico?.destroy();
+  grafico = new Chart(canvas, {
     type: 'line',
     data: {
-
         datasets: [{
-            data: patrimonio.map((v, i) => ({ x: i, y: v })), 
+            data: patrimonio.map((valor, ano) => ({ x: ano, y: valor })),
             fill: true,
             borderWidth: 2,
             borderColor: '#1D5B78',
@@ -30,20 +34,12 @@ new Chart(ctx, {
             pointBackgroundColor: '#F0A33B',
             pointBorderColor: '#ffffff',
             pointRadius: context => {
-                const i = context.dataIndex;
-                const valor = context.dataset.data[i];
-
-                if (!valor) return 0;
-
-                return valor.y === metaAtingida ? 6 : 0;
+                const ponto = context.dataset.data[context.dataIndex];
+                return ponto && ponto.y === metaAtingida ? 6 : 0;
             },
             pointHoverRadius: context => {
-                const i = context.dataIndex;
-                const valor = context.dataset.data[i];
-
-                if (!valor) return 0;
-
-                return valor.y === metaAtingida ? 8 : 0;
+                const ponto = context.dataset.data[context.dataIndex];
+                return ponto && ponto.y === metaAtingida ? 8 : 0;
             }
         },
         {
@@ -112,4 +108,15 @@ new Chart(ctx, {
             }
         }
     }
+  });
+}
+
+renderizarGrafico();
+
+window.addEventListener('pageshow', (evento) => {
+  if (evento.persisted) renderizarGrafico();
+});
+
+window.addEventListener('storage', (evento) => {
+  if (evento.key === null || evento.key === 'horizonte:plano') renderizarGrafico();
 });

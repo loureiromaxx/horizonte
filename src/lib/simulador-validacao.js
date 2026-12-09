@@ -4,8 +4,6 @@ export function validarDados({
   patrimonioInput,
   rendaInput,
   inflacaoInput,
-  rendimentoInput,
-  aporteInput,
 }) {
   const erros = {};
 
@@ -13,16 +11,14 @@ export function validarDados({
   const patrimonio = patrimonioInput.value;
   const renda = rendaInput.value;
   const inflacao = inflacaoInput.value;
-  const rendimento = rendimentoInput.value;
-  const aporte = aporteInput.value;
 
   // Idade
   if (idade === "" || !Number.isFinite(Number(idade))) {
     erros.idade = "Insira sua idade.";
   } else if (!Number.isInteger(Number(idade))) {
     erros.idade = "Insira uma idade inteira.";
-  } else if (Number(idade) < 16 || Number(idade) > 100) {
-    erros.idade = "Insira uma idade entre 16 e 100 anos.";
+  } else if (Number(idade) < 16 || Number(idade) > 120) {
+    erros.idade = "Insira uma idade entre 16 e 120 anos.";
   }
 
   // Patrimônio
@@ -44,20 +40,6 @@ export function validarDados({
     erros.inflacao = "Insira a inflação anual.";
   } else if (Number(inflacao) < 0) {
     erros.inflacao = "A inflação não pode ser negativa.";
-  }
-
-  // Rendimento anual
-  if (rendimento === "" || !Number.isFinite(Number(rendimento))) {
-    erros.rendimento = "Insira o rendimento anual.";
-  } else if (Number(rendimento) <= 0) {
-    erros.rendimento = "O rendimento anual deve ser maior que zero.";
-  }
-
-  // Aporte mensal
-  if (aporte === "" || !Number.isFinite(Number(aporte))) {
-    erros.aporte = "Insira o aporte mensal.";
-  } else if (Number(aporte) < 0) {
-    erros.aporte = "O aporte não pode ser negativo.";
   }
 
   return erros;
@@ -111,8 +93,6 @@ export function exibirMsgErro(erros, dados) {
     ["patrimonio", dados.patrimonioInput],
     ["renda", dados.rendaInput],
     ["inflacao", dados.inflacaoInput],
-    ["rendimento", dados.rendimentoInput],
-    ["aporte", dados.aporteInput],
   ];
 
   campos.forEach(([campo, input]) => {
