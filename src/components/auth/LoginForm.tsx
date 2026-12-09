@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -30,30 +31,32 @@ export default function LoginForm() {
     }
 
     setSubmitting(true);
-    
+
     try {
-      const { data , error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password: senha,
-    });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password: senha,
+      });
 
-    if (error) {
-      setErro('Não foi possível entrar na conta. Verifique os dados e tente novamente.');
-      return;
-    }
+      if (error) {
+        setErro(
+          "Não foi possível entrar na conta. Verifique os dados e tente novamente."
+        );
+        return;
+      }
 
-    const profile = await getProfile(data.user.id);
+      const profile = await getProfile(data.user.id);
 
     router.replace(
       isProfileCompleted(profile) ? '/dashboard' : '/onboarding'
     );
     closeAuth();
     } catch (e) {
-      console.error('Erro ao fazer login:', e);
+      console.error("Erro ao fazer login:", e);
       setErro("Ocorreu um erro inesperado ao entrar na conta.");
     } finally {
       setSubmitting(false);
-    } 
+    }
   }
 
   return (
@@ -92,16 +95,6 @@ export default function LoginForm() {
         />
       </div>
 
-      <div className="text-right">
-        <button
-          type="button"
-          onClick={() => openAuth("recovery")}
-          className="text-sm font-semibold text-sea-dark hover:underline"
-        >
-          Esqueci minha senha
-        </button>
-      </div>
-
       {erro && (
         <p role="status" className="text-sm text-sea-dark">
           {erro}
@@ -113,7 +106,7 @@ export default function LoginForm() {
         disabled={submitting}
         className="mt-2 w-full rounded-full bg-sea-dark px-5 py-3 font-bold text-white transition-colors hover:bg-sea"
       >
-        {submitting ? 'Entrando...' : 'Entrar'}
+        {submitting ? "Entrando..." : "Entrar"}
       </button>
 
       <p className="text-center text-sm text-mut">

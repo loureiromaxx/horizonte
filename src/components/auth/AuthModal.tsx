@@ -1,21 +1,20 @@
+
 "use client";
 
 import { useAuth } from "../../app/_context/AuthContext";
 import RegisterForm from "./RegisterForm";
 import LoginForm from "./LoginForm";
-import RecoveryForm from "./RecoveryForm";
 
 export default function AuthModal() {
   const { authMode, closeAuth } = useAuth();
 
-  if (!authMode) {
+  if (!authMode || authMode === "recovery") {
     return null;
   }
 
   const titles = {
     login: "Entrar",
     register: "Crie sua conta",
-    recovery: "Recuperar senha",
   };
 
   return (
@@ -49,8 +48,6 @@ export default function AuthModal() {
         {authMode === "register" && <RegisterForm />}
 
         {authMode === "login" && <LoginForm />}
-
-        {authMode === "recovery" && <RecoveryForm />}
       </div>
     </div>
   );
