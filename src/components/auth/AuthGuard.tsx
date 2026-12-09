@@ -13,7 +13,7 @@ export function AuthGuard({children}: {children: React.ReactNode}) {
             openAuth('login');
             router.replace('/');
         }
-    }, [user, loading, router]);
+    }, [user, loading, router, openAuth]);
 
     return user ? children : <p className="text-center my-12">Carregando...</p>;
 }

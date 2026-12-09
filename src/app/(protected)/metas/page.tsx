@@ -28,12 +28,21 @@ function mesesAteData(dataStr: string): number | null {
 }
 
 export default function MetasPage() {
-  const { metas, carregar, criar, atualizar, excluir } = useMetas();
+  const {
+    metas,
+    carregando: carregandoMetas,
+    carregar,
+    criar,
+    atualizar,
+    excluir,
+  } = useMetas();
   const { plano } = usePlano();
 
   const [modalAberto, setModalAberto] = useState(false);
   const [metaEmEdicao, setMetaEmEdicao] = useState<Meta | null>(null);
   const [mensagemFeedback, setMensagemFeedback] = useState<string | null>(null);
+  const [erroSalvamentoMeta, setErroSalvamentoMeta] = useState<string | null>(null);
+  const [erroCarregamentoMetas, setErroCarregamentoMetas] = useState(false);
 
   const calculosPlano = useMemo(() => calcularPlanoCompleto(plano), [plano]);
   const marcos = useMemo(() => calcularMarcos(plano), [plano]);
@@ -41,16 +50,19 @@ export default function MetasPage() {
   useEffect(() => {
     carregar().catch((error: unknown) => {
       console.error("Erro ao carregar as metas.", error);
+      setErroCarregamentoMetas(true);
       setMensagemFeedback("Ocorreu um erro ao carregar suas metas. Tente novamente.");
     });
   }, [carregar]);
 
   function abrirModalCriacao() {
+    setErroSalvamentoMeta(null);
     setMetaEmEdicao(null);
     setModalAberto(true);
   }
 
   function abrirModalEdicao(meta: Meta) {
+    setErroSalvamentoMeta(null);
     setMetaEmEdicao(meta);
     setModalAberto(true);
   }
@@ -58,16 +70,18 @@ export default function MetasPage() {
   function fecharModal() {
     setModalAberto(false);
     setMetaEmEdicao(null);
+    setErroSalvamentoMeta(null);
   }
 
   async function handleSalvarMeta(dados: MetaFormValues, idEdicao?: string) {
+    setErroSalvamentoMeta(null);
     if (idEdicao) {
       try {
         await atualizar(idEdicao, dados);
         setMensagemFeedback(`Meta "${dados.nome}" atualizada com sucesso.`);
       } catch (error) {
         console.error("Erro ao atualizar a meta.", error);
-        setMensagemFeedback("Ocorreu um erro inesperado ao atualizar a meta. Tente novamente.");
+        setErroSalvamentoMeta("Ocorreu um erro ao atualizar a meta. Tente novamente.");
         return;
       }
     } else {
@@ -76,7 +90,7 @@ export default function MetasPage() {
         setMensagemFeedback(`Meta "${dados.nome}" adicionada ao seu plano.`);
       } catch (error) {
         console.error("Erro ao criar a meta.", error);
-        setMensagemFeedback("Ocorreu um erro inesperado ao criar a meta. Tente novamente.");
+        setErroSalvamentoMeta("Ocorreu um erro ao criar a meta. Tente novamente.");
         return;
       }
     }
@@ -109,6 +123,7 @@ export default function MetasPage() {
         <button
           type="button"
           onClick={abrirModalCriacao}
+          disabled={carregandoMetas}
           className="rounded-xl bg-sea px-5 py-3 text-sm font-bold text-white transition hover:opacity-95"
         >
           + Nova meta
@@ -139,7 +154,13 @@ export default function MetasPage() {
           </h2>
         </div>
 
-        {metas.length === 0 ? (
+        {carregandoMetas ? (
+          <p className="text-sm text-mut">Carregando metas...</p>
+        ) : metas.length === 0 && erroCarregamentoMetas ? (
+          <p role="alert" className="text-sm text-red-700">
+            Não foi possível carregar suas metas.
+          </p>
+        ) : metas.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line p-8 text-center">
             <p className="max-w-md text-sm text-mut">
               Você ainda não criou nenhuma meta pessoal. Cadastre um objetivo
@@ -290,6 +311,7 @@ export default function MetasPage() {
         aberto={modalAberto}
         metaEmEdicao={metaEmEdicao}
         rentabilidadeRealMensal={calculosPlano.rentabilidadeRealMensal}
+        erroSalvamento={erroSalvamentoMeta}
         aoFechar={fecharModal}
         aoSalvar={handleSalvarMeta}
       />

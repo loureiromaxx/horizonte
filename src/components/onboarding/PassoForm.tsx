@@ -20,7 +20,7 @@ interface PassoFormProps {
   onAlterar: (valor: string) => void;
   onVoltar: () => void;
   /** Recebe o valor já validado. Retorna uma mensagem se não for possível avançar. */
-  onAvancar: (valor: number) => string | void;
+  onAvancar: (valor: number) => string | void | Promise<string | void>;
 }
 
 export default function PassoForm({
@@ -58,8 +58,8 @@ export default function PassoForm({
   const tituloId = `onboarding-${passo.id}-titulo`;
   const mensagemId = `onboarding-${passo.id}-mensagem`;
 
-  const enviar = handleSubmit(({ valor }) => {
-    const mensagem = onAvancar(valor);
+  const enviar = handleSubmit(async ({ valor }) => {
+    const mensagem = await onAvancar(valor);
     if (mensagem) setError("valor", { type: "manual", message: mensagem });
   });
 

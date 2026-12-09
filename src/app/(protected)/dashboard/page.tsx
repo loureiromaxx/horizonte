@@ -2,18 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DashboardChart } from "@/components/DashboardChart";
-import { calcularPlanoCompleto, HORIZONTE_PROJECAO_ANOS } from "@/lib/dashboard-calculos";
-import { carregarPlano, PLANO_PADRAO } from "@/lib/dashboard-data";
-import type { Meta, Plano } from "@/lib/dashboard-types";
+import { calcularPlanoCompleto, HORIZONTE_PROJECAO_ANOS } from "@/lib/calculos";
+import type { Meta } from "@/types/meta";
 import Link from "next/link";
-import { useMetaContext } from "@/app/_context/MetaContext";
 import { useAuth } from "@/app/_context/AuthContext";
-
-const METAS_PADRAO: Meta[] = [
-  { nome: "Reserva de emergência", valorAtual: 8000, valorMeta: 15000, dataDesejada: "2027-04" },
-  { nome: "Primeiros R$ 50 mil", valorAtual: 8000, valorMeta: 50000, dataDesejada: "2029-06" },
-  { nome: "R$ 250 mil", valorAtual: 8000, valorMeta: 250000, dataDesejada: "2038-09" },
-];
+import { planoDoPerfil } from "@/lib/profile";
+import { useMetas } from "@/hooks/useMetas";
 
 const moeda = (valor: number) => Number(valor).toLocaleString("pt-BR", {
   style: "currency",
@@ -22,43 +16,21 @@ const moeda = (valor: number) => Number(valor).toLocaleString("pt-BR", {
 });
 
 export default function DashboardPage() {
-  const [plano, definirPlano] = useState<Plano>(PLANO_PADRAO);
-  const [carregado, definirCarregado] = useState(false);
-  const { metas: metasSupabase } = useMetaContext();
-  const { profile } = useAuth();
+  const { profile, loading } = useAuth();
+  const plano = useMemo(() => planoDoPerfil(profile), [profile]);
+  const { metas, carregando: carregandoMetas, carregar } = useMetas();
+  const [erroMetas, setErroMetas] = useState(false);
   const nomeUsuario = profile?.nome.trim() || "Usuário";
 
   useEffect(() => {
-    function atualizarDashboard() {
-      definirPlano(carregarPlano());
-      definirCarregado(true);
-    }
-
-    function atualizarQuandoMudarArmazenamento(evento: StorageEvent) {
-      if (evento.key === null || evento.key === "horizonte:plano") {
-        atualizarDashboard();
-      }
-    }
-
-    atualizarDashboard();
-    window.addEventListener("pageshow", atualizarDashboard);
-    window.addEventListener("storage", atualizarQuandoMudarArmazenamento);
-
-    return () => {
-      window.removeEventListener("pageshow", atualizarDashboard);
-      window.removeEventListener("storage", atualizarQuandoMudarArmazenamento);
-    };
-  }, []);
+    carregar().catch((error: unknown) => {
+      console.error("Erro ao carregar as metas do dashboard.", error);
+      setErroMetas(true);
+    });
+  }, [carregar]);
 
   const projecao = useMemo(() => calcularPlanoCompleto(plano), [plano]);
-  const metas: Meta[] = metasSupabase.map((meta) => ({
-    id: meta.id,
-    nome: meta.nome,
-    valorAtual: meta.valor_atual,
-    valorMeta: meta.valor_objetivo,
-    dataDesejada: meta.data_limite.slice(0, 7),
-  }));
-  const metasParaExibir = metas.length ? metas.slice(0, 3) : METAS_PADRAO;
+  const metasParaExibir = metas.slice(0, 3);
   const tituloMeta = projecao.patrimonioMeta === null
     ? "—"
     : projecao.patrimonioMeta >= 1_000_000
@@ -70,7 +42,7 @@ export default function DashboardPage() {
     ? "Não alcançada"
     : `${projecao.mesDoAno}/${projecao.anoChegada}`;
 
-  if (!carregado) {
+  if (loading) {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-360 items-center justify-center p-6">
         <p className="text-mut">Carregando seu painel...</p>
@@ -93,7 +65,6 @@ export default function DashboardPage() {
         </div>
 
         {projecao.erro && <p role="alert" className="text-sm text-red-700">{projecao.erro}</p>}
-
         <div className="my-2 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
           <Indicador label="Patrimônio atual" valor={moeda(plano.patrimonio)} />
           <Indicador label="Aporte mensal" valor={moeda(plano.aporte)} />
@@ -131,7 +102,17 @@ export default function DashboardPage() {
           <section className="flex min-w-0 flex-col gap-5 rounded-xl border border-line bg-white p-5 sm:p-7">
             <h2 className="font-display text-[17px] font-bold">Próximas metas</h2>
             <div className="flex flex-col gap-5">
-              {metasParaExibir.map((meta) => <MetaCard key={meta.id ?? meta.nome} meta={meta} />)}
+              {carregandoMetas ? (
+                <p className="text-sm text-mut">Carregando metas...</p>
+              ) : metasParaExibir.length > 0 ? (
+                metasParaExibir.map((meta) => <MetaCard key={meta.id} meta={meta} />)
+              ) : erroMetas ? (
+                <p role="alert" className="text-sm text-red-700">
+                  Não foi possível carregar suas metas.
+                </p>
+              ) : (
+                <p className="text-sm text-mut">Você ainda não criou metas pessoais.</p>
+              )}
             </div>
             <Link href="/metas" className="text-sm font-bold text-sea underline underline-offset-2">
               Ver todas as metas

@@ -12,7 +12,7 @@ import {
   type TooltipItem,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { HORIZONTE_PROJECAO_ANOS } from "../lib/dashboard-calculos";
+import { HORIZONTE_PROJECAO_ANOS } from "../lib/calculos";
 
 ChartJS.register(Filler, LineElement, LinearScale, PointElement, Tooltip);
 

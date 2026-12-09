@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { PLANO_PADRAO } from "./dashboard-data";
-import type { Plano } from "./dashboard-types";
-
-export const CHAVES = {
-  PLANO: "horizonte:plano",
-  RASCUNHO_ONBOARDING: "horizonte:onboarding:rascunho",
-} as const;
+import type { Plano } from "@/types/plano";
 
 export type PassoId = "renda" | "idade" | "patrimonio" | "aporte" | "rendimento";
 
@@ -70,14 +65,6 @@ export const PASSOS: readonly Passo[] = [
 ];
 
 export const INFLACAO_PADRAO = PLANO_PADRAO.inflacao;
-
-export const RESPOSTAS_VAZIAS: Respostas = {
-  renda: "",
-  idade: "",
-  patrimonio: "",
-  aporte: "",
-  rendimento: "",
-};
 
 /* ------------------------------------------------------------------ */
 /* Validação                                                           */
@@ -144,44 +131,6 @@ export type PassoSchema = ReturnType<typeof criarSchemaPasso>;
 export type PassoEntrada = z.input<PassoSchema>;
 export type PassoSaida = z.output<PassoSchema>;
 
-/* ------------------------------------------------------------------ */
-/* Armazenamento local                                                 */
-/* ------------------------------------------------------------------ */
-
-export function carregarRascunho(): Respostas {
-  try {
-    const bruto = window.localStorage.getItem(CHAVES.RASCUNHO_ONBOARDING);
-    const salvo: unknown = bruto ? JSON.parse(bruto) : null;
-
-    if (typeof salvo !== "object" || salvo === null) return RESPOSTAS_VAZIAS;
-
-    const registro = salvo as Record<string, unknown>;
-
-    return PASSOS.reduce<Respostas>((acc, { id }) => {
-      const valor = registro[id];
-      return { ...acc, [id]: typeof valor === "string" ? valor : "" };
-    }, RESPOSTAS_VAZIAS);
-  } catch {
-    return RESPOSTAS_VAZIAS;
-  }
-}
-
-export function salvarRascunho(respostas: Respostas): void {
-  try {
-    window.localStorage.setItem(CHAVES.RASCUNHO_ONBOARDING, JSON.stringify(respostas));
-  } catch {
-    // Sem armazenamento disponível: o rascunho apenas não é persistido.
-  }
-}
-
-export function removerRascunho(): void {
-  try {
-    window.localStorage.removeItem(CHAVES.RASCUNHO_ONBOARDING);
-  } catch {
-    // Ignorado: não impede a conclusão do onboarding.
-  }
-}
-
 export function montarPlano(respostas: Respostas): Plano {
   return {
     renda: paraNumero(respostas.renda),
@@ -191,14 +140,4 @@ export function montarPlano(respostas: Respostas): Plano {
     rendimento: paraNumero(respostas.rendimento),
     inflacao: INFLACAO_PADRAO,
   };
-}
-
-/** Salva o plano no formato lido pelo dashboard. Retorna `false` se falhar. */
-export function salvarPlano(plano: Plano): boolean {
-  try {
-    window.localStorage.setItem(CHAVES.PLANO, JSON.stringify(plano));
-    return true;
-  } catch {
-    return false;
-  }
 }

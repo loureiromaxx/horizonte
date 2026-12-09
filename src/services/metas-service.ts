@@ -26,24 +26,25 @@ function converterMetaInput(meta: MetaInput): INovaMeta {
   };
 }
 
-export async function listarMetas(): Promise<Meta[]> {
-  const metas = await getMetas();
+export async function listarMetas(userId: string): Promise<Meta[]> {
+  const metas = await getMetas(userId);
   return metas.map(converterMeta);
 }
 
-export async function criarMeta(meta: MetaInput): Promise<Meta> {
-  const criada = await inserirMeta(converterMetaInput(meta));
+export async function criarMeta(userId: string, meta: MetaInput): Promise<Meta> {
+  const criada = await inserirMeta(userId, converterMetaInput(meta));
   return converterMeta(criada);
 }
 
 export async function atualizarMeta(
+  userId: string,
   id: string,
   meta: MetaInput
 ): Promise<Meta> {
-  const atualizada = await salvarMeta(id, converterMetaInput(meta));
+  const atualizada = await salvarMeta(userId, id, converterMetaInput(meta));
   return converterMeta(atualizada);
 }
 
-export async function excluirMeta(id: string): Promise<void> {
-  await removerMeta(id);
+export async function excluirMeta(userId: string, id: string): Promise<void> {
+  await removerMeta(userId, id);
 }

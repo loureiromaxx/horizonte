@@ -1,5 +1,7 @@
 import type { Plano } from "@/types/plano";
 
+export const HORIZONTE_PROJECAO_ANOS = 45;
+
 export type ResultadoSimulacao = {
   atingiuMeta: boolean;
   mesesAteMeta: number | null;
@@ -127,7 +129,7 @@ export function simularAteMeta(
 
   let patrimonio = patrimonioInicial;
   let meses = 0;
-  const LIMITE_MAXIMO_MESES = 45 * 12;
+  const LIMITE_MAXIMO_MESES = HORIZONTE_PROJECAO_ANOS * 12;
 
   while (patrimonio < patrimonioMeta && meses < LIMITE_MAXIMO_MESES) {
     const proximo = calcularProximoMes(
@@ -339,7 +341,10 @@ export function calcularPlanoCompleto(
   );
 
   const anosAteMeta = simulacao.anosAteMeta;
-  const anosProjecao = Math.min(45, (anosAteMeta ?? 30) + 15);
+  const anosProjecao = Math.min(
+    HORIZONTE_PROJECAO_ANOS,
+    (anosAteMeta ?? 30) + 15
+  );
 
   const patrimonio5Anos = calcularPatrimonio(
     patrimonio,

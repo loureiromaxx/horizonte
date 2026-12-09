@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 
 export default function RegisterForm() {
   const router = useRouter();
-  const { openAuth, setUser } = useAuth();
+  const { openAuth } = useAuth();
 
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -43,7 +43,7 @@ export default function RegisterForm() {
     setSubmitting(true);
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password: senha,
       options: {
@@ -55,6 +55,11 @@ export default function RegisterForm() {
 
     if (error) {
       setErro('Não foi possível criar a conta. Verifique os dados e tente novamente.');
+      return;
+    }
+
+    if (!data.session) {
+      setErro("Conta criada. Confirme seu e-mail antes de continuar.");
       return;
     }
 

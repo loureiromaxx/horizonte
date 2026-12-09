@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { useMemo, useState } from "react";
 import { SimuladorChart } from "@/components/SimuladorChart";
 import {
   calcularAporte25Anos,
   calcularPatrimonio,
   calcularPlanoCompleto,
 } from "@/lib/calculos";
-import { carregarPlano, PLANO_PADRAO } from "@/lib/dashboard-data";
-import type { Plano } from "@/lib/dashboard-types";
+import type { Plano } from "@/types/plano";
+import { useAuth } from "@/app/_context/AuthContext";
+import { dadosPerfilDoPlano, planoDoPerfil } from "@/lib/profile";
+import type { IProfile, IProfileInput } from "@/types";
+import type { User } from "@supabase/supabase-js";
 
 interface CamposForm {
   idade: string;
@@ -89,32 +91,47 @@ function validarCampos(campos: CamposForm): ErrosForm {
   return erros;
 }
 
-export default function SimuladorPage() {
-  const [carregado, setCarregado] = useState(false);
-  const [planoSalvo, setPlanoSalvo] = useState<Plano>(PLANO_PADRAO);
-  const [campos, setCampos] = useState<CamposForm>({
-    idade: String(PLANO_PADRAO.idade),
-    patrimonio: String(PLANO_PADRAO.patrimonio),
-    aporte: String(PLANO_PADRAO.aporte),
-    renda: String(PLANO_PADRAO.renda),
-    rendimento: String(PLANO_PADRAO.rendimento),
-    inflacao: String(PLANO_PADRAO.inflacao),
-  });
-  const [mensagemSalvo, setMensagemSalvo] = useState(false);
+interface SimuladorFormProps {
+  profile: IProfile | null;
+  user: User | null;
+  saveProfile: (profile: IProfileInput) => Promise<IProfile>;
+}
 
-  useEffect(() => {
-    const atual = carregarPlano();
-    setPlanoSalvo(atual);
-    setCampos({
-      idade: String(atual.idade),
-      patrimonio: String(atual.patrimonio),
-      aporte: String(atual.aporte),
-      renda: String(atual.renda),
-      rendimento: String(atual.rendimento),
-      inflacao: String(atual.inflacao),
-    });
-    setCarregado(true);
-  }, []);
+export default function SimuladorPage() {
+  const auth = useAuth();
+
+  if (auth.loading) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-[1440px] items-center justify-center p-6">
+        <p className="text-mut">Carregando simulador...</p>
+      </main>
+    );
+  }
+
+  return (
+    <SimuladorForm
+      key={auth.user?.id ?? "sem-usuario"}
+      profile={auth.profile}
+      user={auth.user}
+      saveProfile={auth.saveProfile}
+    />
+  );
+}
+
+function SimuladorForm({ profile, user, saveProfile }: SimuladorFormProps) {
+  const planoInicial = planoDoPerfil(profile);
+  const [planoSalvo, setPlanoSalvo] = useState<Plano>(planoInicial);
+  const [campos, setCampos] = useState<CamposForm>(() => ({
+    idade: String(planoInicial.idade),
+    patrimonio: String(planoInicial.patrimonio),
+    aporte: String(planoInicial.aporte),
+    renda: String(planoInicial.renda),
+    rendimento: String(planoInicial.rendimento),
+    inflacao: String(planoInicial.inflacao),
+  }));
+  const [mensagemSalvo, setMensagemSalvo] = useState(false);
+  const [erroSalvar, setErroSalvar] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState(false);
 
   const erros = useMemo(() => validarCampos(campos), [campos]);
   const formularioValido = Object.keys(erros).length === 0;
@@ -176,25 +193,36 @@ export default function SimuladorPage() {
 
   function atualizarCampo(campo: keyof CamposForm, valor: string) {
     setMensagemSalvo(false);
+    setErroSalvar(null);
     setCampos((anterior) => ({ ...anterior, [campo]: valor }));
   }
 
-  function handleSalvarPlano(e: React.FormEvent) {
+  async function handleSalvarPlano(e: React.FormEvent) {
     e.preventDefault();
     if (!formularioValido) return;
 
-    localStorage.setItem("horizonte:plano", JSON.stringify(planoSimulado));
-    window.dispatchEvent(new Event("storage"));
-    setPlanoSalvo(planoSimulado);
-    setMensagemSalvo(true);
-  }
+    const nome =
+      profile?.nome.trim() ||
+      (typeof user?.user_metadata.nome === "string"
+        ? user.user_metadata.nome.trim()
+        : "") ||
+      user?.email?.split("@")[0] ||
+      "Usuário";
 
-  if (!carregado) {
-    return (
-      <main className="mx-auto flex min-h-screen w-full max-w-[1440px] items-center justify-center p-6">
-        <p className="text-mut">Carregando simulador...</p>
-      </main>
-    );
+    setSalvando(true);
+    setMensagemSalvo(false);
+    setErroSalvar(null);
+
+    try {
+      await saveProfile(dadosPerfilDoPlano(planoSimulado, nome));
+      setPlanoSalvo(planoSimulado);
+      setMensagemSalvo(true);
+    } catch (error) {
+      console.error("Erro ao salvar o plano.", error);
+      setErroSalvar("Não foi possível salvar o plano. Tente novamente.");
+    } finally {
+      setSalvando(false);
+    }
   }
 
   return (
@@ -326,11 +354,17 @@ export default function SimuladorPage() {
 
             <button
               type="submit"
-              disabled={!formularioValido}
+              disabled={!formularioValido || salvando}
               className="mt-1 cursor-pointer rounded-full bg-sea-dark py-3.5 text-center font-bold text-white transition-colors hover:bg-sea disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Atualizar meu plano
+              {salvando ? "Salvando..." : "Atualizar meu plano"}
             </button>
+
+            {erroSalvar && (
+              <p role="alert" className="text-center text-xs font-medium text-red-600">
+                {erroSalvar}
+              </p>
+            )}
 
             {mensagemSalvo && (
               <p className="text-center text-xs font-medium text-[#2B8A68]">

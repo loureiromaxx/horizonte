@@ -23,3 +23,5 @@ export interface IProfile {
     created_at: string;
     updated_at: string;
 }
+
+export type IProfileInput = Omit<IProfile, "id" | "created_at" | "updated_at">;

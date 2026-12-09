@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { metaSchema, type MetaFormValues } from "@/schemas/meta";
 import { calcularAporteNecessario } from "@/lib/calculos";
@@ -12,8 +12,12 @@ interface MetaModalProps {
   aberto: boolean;
   metaEmEdicao: Meta | null;
   rentabilidadeRealMensal: number | null;
+  erroSalvamento: string | null;
   aoFechar: () => void;
-  aoSalvar: (dados: MetaFormValues, idEdicao?: string) => void;
+  aoSalvar: (
+    dados: MetaFormValues,
+    idEdicao?: string
+  ) => void | Promise<void>;
 }
 
 function mesFuturoPadrao(): string {
@@ -41,15 +45,16 @@ export function MetaModal({
   aberto,
   metaEmEdicao,
   rentabilidadeRealMensal,
+  erroSalvamento,
   aoFechar,
   aoSalvar,
 }: MetaModalProps) {
   const {
     register,
+    control,
     handleSubmit,
     reset,
-    watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<MetaFormValues>({
     resolver: zodResolver(metaSchema),
     defaultValues: {
@@ -93,9 +98,9 @@ export function MetaModal({
     return () => window.removeEventListener("keydown", aoPressionarTecla);
   }, [aberto, aoFechar]);
 
-  const valorMetaObservado = watch("valorMeta");
-  const valorAtualObservado = watch("valorAtual");
-  const dataDesejadaObservada = watch("dataDesejada");
+  const valorMetaObservado = useWatch({ control, name: "valorMeta" });
+  const valorAtualObservado = useWatch({ control, name: "valorAtual" });
+  const dataDesejadaObservada = useWatch({ control, name: "dataDesejada" });
 
   const simulacaoAporte = useMemo(() => {
     const meses = mesesAteData(dataDesejadaObservada ?? "");
@@ -129,8 +134,8 @@ export function MetaModal({
 
   if (!aberto) return null;
 
-  function onSubmit(dados: MetaFormValues) {
-    aoSalvar(dados, metaEmEdicao?.id);
+  async function onSubmit(dados: MetaFormValues) {
+    await aoSalvar(dados, metaEmEdicao?.id);
   }
 
   return (
@@ -256,6 +261,12 @@ export function MetaModal({
             )}
           </div>
 
+          {erroSalvamento && (
+            <p role="alert" className="text-sm text-red-700">
+              {erroSalvamento}
+            </p>
+          )}
+
           {simulacaoAporte !== null && simulacaoAporte.aporte !== null && (
             <div className="rounded-l-sm rounded-r-[10px] border-l-4 border-sun bg-sun-soft px-3.5 py-3 text-sm">
               {simulacaoAporte.aporte === 0 ? (
@@ -285,6 +296,7 @@ export function MetaModal({
             </button>
             <button
               type="submit"
+              disabled={isSubmitting}
               className="rounded-xl bg-sea px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-95"
             >
               {metaEmEdicao ? "Salvar alterações" : "Criar meta"}

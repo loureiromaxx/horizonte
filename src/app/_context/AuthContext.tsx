@@ -1,8 +1,8 @@
 "use client";
 
-import { getProfile } from "@/services/storage";
+import { getProfile, upsertProfile } from "@/services/storage";
 import { supabase } from "@/services/supabase";
-import type { IProfile } from "@/types";
+import type { IProfile, IProfileInput } from "@/types";
 import type { User } from "@supabase/supabase-js";
 import {
   createContext,
@@ -19,8 +19,9 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   profile: IProfile | null;
+  profileError: string | null;
   signOut: () => Promise<void>;
-  setUser: (user: User | null ) => void;
+  saveProfile: (profile: IProfileInput) => Promise<IProfile>;
   openAuth: (mode: Exclude<AuthMode, null>) => void;
   closeAuth: () => void;
 }
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [profile, setProfile] = useState<IProfile | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -47,11 +49,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async function loadProfile() {
       if (!user) {
           setProfile(null);
+          setProfileError(null);
           setLoading(false)
           return;
         }
       
       setLoading(true);
+      setProfile(null);
+      setProfileError(null);
 
       try {
         const userProfile =  await getProfile(user.id);
@@ -64,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (mounted) {
           setProfile(null);
+          setProfileError("Não foi possível carregar seu perfil. Confira sua conexão e tente novamente.");
         }
       } finally {
         if (mounted) {
@@ -90,11 +96,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+
+    setUser(null);
+    setProfile(null);
+    setProfileError(null);
+  }
+
+  async function saveProfile(profileData: IProfileInput): Promise<IProfile> {
+    if (!user) {
+      throw new Error("É necessário estar autenticado para salvar o perfil.");
+    }
+
+    const savedProfile = await upsertProfile(user.id, profileData);
+    setProfile(savedProfile);
+    setProfileError(null);
+    return savedProfile;
   }
 
   return (
     <AuthContext.Provider
-      value={{ authMode, openAuth, closeAuth, user, setUser, loading, profile, signOut }}
+      value={{
+        authMode,
+        openAuth,
+        closeAuth,
+        user,
+        loading,
+        profile,
+        profileError,
+        signOut,
+        saveProfile,
+      }}
     >
       {children}
     </AuthContext.Provider>
