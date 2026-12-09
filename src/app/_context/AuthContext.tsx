@@ -19,6 +19,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   profile: IProfile | null;
+  signOut: () => Promise<void>;
   setUser: (user: User | null ) => void;
   openAuth: (mode: Exclude<AuthMode, null>) => void;
   closeAuth: () => void;
@@ -86,9 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthMode(null);
   }
 
+  async function signOut() {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  }
+
   return (
     <AuthContext.Provider
-      value={{ authMode, openAuth, closeAuth, user, setUser, loading, profile }}
+      value={{ authMode, openAuth, closeAuth, user, setUser, loading, profile, signOut }}
     >
       {children}
     </AuthContext.Provider>

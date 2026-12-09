@@ -199,43 +199,6 @@ export default function SimuladorPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-white px-4 py-3 sm:px-6 lg:flex-nowrap lg:gap-12 lg:px-14 lg:py-0">
-        <Link href="/" className="inline-flex min-w-0 items-center gap-2.5 no-underline">
-          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-            <circle cx="14" cy="14" r="14" fill="#133F55" />
-            <path d="M5 17.5h18" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-            <path d="M8.5 17.5a5.5 5.5 0 0 1 11 0" fill="#F0A33B" />
-          </svg>
-          <span className="font-display text-[22px] font-bold tracking-tight">Horizonte</span>
-        </Link>
-        <nav className="order-last flex basis-full justify-between gap-1.5 lg:order-none lg:flex-1 lg:justify-center lg:gap-8">
-          <Link
-            href="/dashboard"
-            className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6"
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/simulador"
-            className="border-b-[3px] border-sun px-2 py-2 text-sm font-bold text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6"
-          >
-            Simulador
-          </Link>
-          <Link
-            href="/metas"
-            className="border-b-[3px] border-transparent px-2 py-2 text-sm text-mut hover:text-ink sm:px-3.5 sm:text-base lg:pb-5 lg:pt-6"
-          >
-            Metas
-          </Link>
-        </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-2.5 text-sm sm:text-base">
-          <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-sea text-sm font-bold text-white">
-            U
-          </span>
-          <span>Usuário</span>
-        </div>
-      </header>
-
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-14">
         <div>
           <h1 className="font-display text-3xl tracking-[-0.02em] sm:text-[40px]">
@@ -448,10 +411,6 @@ export default function SimuladorPage() {
           </section>
         </div>
       </main>
-
-      <footer className="border-t border-line bg-white py-6 text-center text-xs text-mut">
-        Resultados são estimativas e dependem do rendimento e da inflação informados. Não é recomendação de investimento.
-      </footer>
     </div>
   );
 }

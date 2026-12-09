@@ -1,4 +1,5 @@
 import Footer from "@/components/Footer";
+import { ProtectedHeader } from "@/components/auth/ProtectedHeader";
 import { MetaProvider } from "../_context/MetaContext";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 
@@ -6,7 +7,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   return (
     <AuthGuard>
       <MetaProvider>
-        <h1>Header Protegida</h1>
+        <ProtectedHeader />
         <div>
           {children}
         </div>
