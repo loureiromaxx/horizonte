@@ -1,15 +1,14 @@
-
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { useAuth } from "@/app/_context/AuthContext";
 
 export default function Navbar() {
   const { openAuth } = useAuth();
 
   function handleClickNavbar(
     e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
-    href: string
+    href: string,
   ) {
     e.preventDefault();
     document.querySelector(`#${href}`)?.scrollIntoView({

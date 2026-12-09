@@ -1,19 +1,22 @@
-
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "@/app/_context/AuthContext";
+import { supabase } from "@/services/supabase";
+import { useRouter } from "next/navigation";
 
 export default function RegisterForm() {
-  const { openAuth } = useAuth();
+  const router = useRouter();
+  const { openAuth, setUser } = useAuth();
 
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [submitting, setSubmitting] = useState<boolean>(false)
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErro("");
 
@@ -37,13 +40,41 @@ export default function RegisterForm() {
       return;
     }
 
-    setErro("Validações concluídas! A integração com o Supabase será feita posteriormente.");
+    setSubmitting(true);
+
+    try {
+      const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password: senha,
+      options: {
+        data: {
+          nome: nome.trim()
+        }
+      }
+    });
+
+    if (error) {
+      setErro('Não foi possível criar a conta. Verifique os dados e tente novamente.');
+      return;
+    }
+
+    router.replace('/onboarding');
+    } catch (e) {
+      console.error('Erro ao se cadastrar:', e);
+      setErro("Ocorreu um erro inesperado ao cadastrar a conta.");
+    } finally {
+      setSubmitting(false);
+    }
   }
+
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label htmlFor="register-nome" className="mb-1 block text-sm font-semibold">
+        <label
+          htmlFor="register-nome"
+          className="mb-1 block text-sm font-semibold"
+        >
           Nome completo
         </label>
         <input
@@ -57,7 +88,10 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label htmlFor="register-email" className="mb-1 block text-sm font-semibold">
+        <label
+          htmlFor="register-email"
+          className="mb-1 block text-sm font-semibold"
+        >
           E-mail
         </label>
         <input
@@ -71,7 +105,10 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label htmlFor="register-senha" className="mb-1 block text-sm font-semibold">
+        <label
+          htmlFor="register-senha"
+          className="mb-1 block text-sm font-semibold"
+        >
           Senha
         </label>
         <input
@@ -85,7 +122,10 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label htmlFor="register-confirmar" className="mb-1 block text-sm font-semibold">
+        <label
+          htmlFor="register-confirmar"
+          className="mb-1 block text-sm font-semibold"
+        >
           Confirmar senha
         </label>
         <input
@@ -106,9 +146,10 @@ export default function RegisterForm() {
 
       <button
         type="submit"
+        disabled={submitting}
         className="mt-2 w-full rounded-full bg-sea-dark px-5 py-3 font-bold text-white transition-colors hover:bg-sea"
       >
-        Criar conta
+        {submitting ? 'Criando conta...' : 'Criar conta'}
       </button>
 
       <p className="text-center text-sm text-mut">

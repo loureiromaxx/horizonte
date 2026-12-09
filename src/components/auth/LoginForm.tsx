@@ -1,17 +1,21 @@
-
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "../../app/_context/AuthContext";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/services/supabase";
+import { getProfile, isProfileCompleted } from "@/services/storage";
 
 export default function LoginForm() {
+  const router = useRouter();
   const { openAuth } = useAuth();
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErro("");
 
@@ -25,13 +29,41 @@ export default function LoginForm() {
       return;
     }
 
-    setErro("Validações concluídas! A integração com o Supabase será feita posteriormente.");
+    setSubmitting(true);
+    
+    try {
+      const { data , error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password: senha,
+    });
+
+    if (error) {
+      setErro('Não foi possível entrar na conta. Verifique os dados e tente novamente.');
+      return;
+    }
+
+    const profile = await getProfile(data.user.id);
+
+    router.replace(
+      isProfileCompleted(profile) ? '/dashboard' : '/onboarding'
+    );
+    console.log(isProfileCompleted(profile));
+
+    } catch (e) {
+      console.error('Erro ao fazer login:', e);
+      setErro("Ocorreu um erro inesperado ao entrar na conta.");
+    } finally {
+      setSubmitting(false);
+    } 
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label htmlFor="login-email" className="mb-1 block text-sm font-semibold">
+        <label
+          htmlFor="login-email"
+          className="mb-1 block text-sm font-semibold"
+        >
           E-mail
         </label>
         <input
@@ -45,7 +77,10 @@ export default function LoginForm() {
       </div>
 
       <div>
-        <label htmlFor="login-senha" className="mb-1 block text-sm font-semibold">
+        <label
+          htmlFor="login-senha"
+          className="mb-1 block text-sm font-semibold"
+        >
           Senha
         </label>
         <input
@@ -76,9 +111,10 @@ export default function LoginForm() {
 
       <button
         type="submit"
+        disabled={submitting}
         className="mt-2 w-full rounded-full bg-sea-dark px-5 py-3 font-bold text-white transition-colors hover:bg-sea"
       >
-        Entrar
+        {submitting ? 'Entrando...' : 'Entrar'}
       </button>
 
       <p className="text-center text-sm text-mut">

@@ -1,7 +1,7 @@
 'use client';
 
 import { getMetas, addMeta, updateMeta, deleteMeta } from "@/services/storage";
-import { IMeta, INovaMeta } from "@/types";
+import type { IMeta, INovaMeta } from "@/types";
 import { createContext, use, useEffect, useState } from "react";
 
 export interface IMetaContext {

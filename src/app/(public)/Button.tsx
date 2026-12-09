@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useAuth } from "@/components/auth/AuthProvider";
+import { useAuth } from "@/app/_context/AuthContext";
 
 export default function Button() {
   const { openAuth } = useAuth();

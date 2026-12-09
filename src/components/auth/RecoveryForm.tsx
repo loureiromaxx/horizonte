@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "../../app/_context/AuthContext";
 
 export default function RecoveryForm() {
   const { openAuth } = useAuth();
@@ -24,18 +23,23 @@ export default function RecoveryForm() {
       return;
     }
 
-    setErro("E-mail validado! O envio do link será implementado com o Supabase.");
+    setErro(
+      "E-mail validado! O envio do link será implementado com o Supabase.",
+    );
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <p className="text-sm text-mut">
-        Informe o e-mail associado à sua conta. Você poderá receber um link
-        para redefinir sua senha quando a integração estiver pronta.
+        Informe o e-mail associado à sua conta. Você poderá receber um link para
+        redefinir sua senha quando a integração estiver pronta.
       </p>
 
       <div>
-        <label htmlFor="recovery-email" className="mb-1 block text-sm font-semibold">
+        <label
+          htmlFor="recovery-email"
+          className="mb-1 block text-sm font-semibold"
+        >
           E-mail
         </label>
         <input

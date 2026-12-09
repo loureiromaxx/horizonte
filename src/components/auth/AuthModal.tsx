@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "../../app/_context/AuthContext";
 import RegisterForm from "./RegisterForm";
 import LoginForm from "./LoginForm";
 import RecoveryForm from "./RecoveryForm";

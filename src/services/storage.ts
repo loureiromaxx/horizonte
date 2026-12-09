@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { IMeta, INovaMeta } from "@/types";
+import type { IMeta, INovaMeta, IProfile } from "@/types";
 
 export async function getMetas() {
     
@@ -50,4 +50,30 @@ export async function deleteMeta(id: string) {
     .eq('id', id)
 
     if (error) throw error;
+}
+
+export async function getProfile(id: string | undefined) {
+    const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+    if (error) throw error;
+
+    return data as IProfile;
+}
+
+export function isProfileCompleted(profile: IProfile) {
+    if (!profile) return false;
+
+    return (
+        profile.nome.trim() !== '' &&
+        profile.idade !== null &&
+        profile.aporte_mensal !== null &&
+        profile.inflacao_anual !== null &&
+        profile.patrimonio_atual !== null &&
+        profile.renda_mensal !== null &&
+        profile.rendimento_anual !== null
+    )
 }
