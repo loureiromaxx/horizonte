@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { DashboardChart } from "@/components/DashboardChart";
 import { calcularPlanoCompleto, HORIZONTE_PROJECAO_ANOS } from "@/lib/dashboard-calculos";
-import { carregarPlano, listarMetas, PLANO_PADRAO } from "@/lib/dashboard-data";
+import { carregarPlano, PLANO_PADRAO } from "@/lib/dashboard-data";
 import type { Meta, Plano } from "@/lib/dashboard-types";
 import Link from "next/link";
+import { useMetaContext } from "@/app/_context/MetaContext";
 
 const METAS_PADRAO: Meta[] = [
   { nome: "Reserva de emergência", valorAtual: 8000, valorMeta: 15000, dataDesejada: "2027-04" },
@@ -21,18 +22,17 @@ const moeda = (valor: number) => Number(valor).toLocaleString("pt-BR", {
 
 export default function DashboardPage() {
   const [plano, definirPlano] = useState<Plano>(PLANO_PADRAO);
-  const [metas, definirMetas] = useState<Meta[]>([]);
   const [carregado, definirCarregado] = useState(false);
+  const { metas: metasSupabase } = useMetaContext();
 
   useEffect(() => {
     function atualizarDashboard() {
       definirPlano(carregarPlano());
-      definirMetas(listarMetas());
       definirCarregado(true);
     }
 
     function atualizarQuandoMudarArmazenamento(evento: StorageEvent) {
-      if (evento.key === null || evento.key === "horizonte:plano" || evento.key === "metas") {
+      if (evento.key === null || evento.key === "horizonte:plano") {
         atualizarDashboard();
       }
     }
@@ -48,6 +48,13 @@ export default function DashboardPage() {
   }, []);
 
   const projecao = useMemo(() => calcularPlanoCompleto(plano), [plano]);
+  const metas: Meta[] = metasSupabase.map((meta) => ({
+    id: meta.id,
+    nome: meta.nome,
+    valorAtual: meta.valor_atual,
+    valorMeta: meta.valor_objetivo,
+    dataDesejada: meta.data_limite.slice(0, 7),
+  }));
   const metasParaExibir = metas.length ? metas.slice(0, 3) : METAS_PADRAO;
   const tituloMeta = projecao.patrimonioMeta === null
     ? "—"

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { getProfile } from "@/services/storage";
@@ -34,26 +33,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<IProfile | null>(null);
 
   useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     let mounted = true;
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      const currentUser = session?.user ?? null
-      setUser(currentUser);
-
-      try {
-        if (!currentUser) {
+    async function loadProfile() {
+      if (!user) {
           setProfile(null);
+          setLoading(false)
           return;
         }
+      
+      setLoading(true);
 
-        const 
-        userProfile =  await getProfile(currentUser.id);
+      try {
+        const userProfile =  await getProfile(user.id);
 
         if (mounted) {
           setProfile(userProfile);
         }
       } catch (error) {
-        console.error('Erro ao carregar perfil:', error)
+        console.error('Erro ao carregar perfil:', error);
 
         if (mounted) {
           setProfile(null);
@@ -63,13 +69,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setLoading(false);
         }
       }
-    });
+    }
 
+    loadProfile();
+    
     return () => {
       mounted = false;
-      subscription.unsubscribe();
-    }
-  }, []);
+    };
+  }, [user]);
 
   function openAuth(mode: Exclude<AuthMode, null>) {
     setAuthMode(mode);

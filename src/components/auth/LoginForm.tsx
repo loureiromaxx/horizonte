@@ -47,8 +47,6 @@ export default function LoginForm() {
     router.replace(
       isProfileCompleted(profile) ? '/dashboard' : '/onboarding'
     );
-    console.log(isProfileCompleted(profile));
-
     } catch (e) {
       console.error('Erro ao fazer login:', e);
       setErro("Ocorreu um erro inesperado ao entrar na conta.");

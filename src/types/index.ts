@@ -4,7 +4,6 @@ export interface IMeta {
     nome: string;
     valor_objetivo: number;
     valor_atual: number;
-    aporte_mensal: number;
     data_limite: string;
     created_at: string;
     updated_at: string;

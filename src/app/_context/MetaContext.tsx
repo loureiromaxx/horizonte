@@ -6,7 +6,7 @@ import { createContext, use, useEffect, useState } from "react";
 
 export interface IMetaContext {
     metas: IMeta[];
-    criarMeta: (meta: IMeta) => Promise<void>;
+    criarMeta: (meta: INovaMeta) => Promise<void>;
     editarMeta: (id: string, meta: Partial<INovaMeta>) => Promise<void>;
     apagarMeta: (id: string) => Promise<void>;
 }

@@ -1,52 +1,49 @@
+import type { IMeta, INovaMeta } from "@/types";
 import type { Meta, MetaInput } from "@/types/meta";
+import {
+  addMeta as inserirMeta,
+  deleteMeta as removerMeta,
+  getMetas,
+  updateMeta as salvarMeta,
+} from "./storage";
 
-const CHAVE = "metas";
-export const EVENTO_METAS = "metas:atualizadas";
-
-export function lerMetasTexto(): string {
-  try {
-    return localStorage.getItem(CHAVE) ?? "[]";
-  } catch {
-    return "[]";
-  }
+function converterMeta(meta: IMeta): Meta {
+  return {
+    id: meta.id,
+    nome: meta.nome,
+    valorMeta: meta.valor_objetivo,
+    valorAtual: meta.valor_atual,
+    dataDesejada: meta.data_limite.slice(0, 7),
+  };
 }
 
-export function converterMetas(texto: string): Meta[] {
-  try {
-    const dados: unknown = JSON.parse(texto);
-    return Array.isArray(dados) ? (dados as Meta[]) : [];
-  } catch {
-    return [];
-  }
+function converterMetaInput(meta: MetaInput): INovaMeta {
+  return {
+    nome: meta.nome,
+    valor_objetivo: meta.valorMeta,
+    valor_atual: meta.valorAtual,
+    data_limite: `${meta.dataDesejada}-01`,
+  };
 }
 
-export function listarMetas(): Meta[] {
-  return converterMetas(lerMetasTexto());
+export async function listarMetas(): Promise<Meta[]> {
+  const metas = await getMetas();
+  return metas.map(converterMeta);
 }
 
-function salvarMetas(metas: Meta[]): void {
-  localStorage.setItem(CHAVE, JSON.stringify(metas));
-  window.dispatchEvent(new CustomEvent(EVENTO_METAS));
+export async function criarMeta(meta: MetaInput): Promise<Meta> {
+  const criada = await inserirMeta(converterMetaInput(meta));
+  return converterMeta(criada);
 }
 
-export function criarMeta(dados: MetaInput): Meta {
-  const nova: Meta = { id: crypto.randomUUID(), ...dados };
-  salvarMetas([...listarMetas(), nova]);
-  return nova;
+export async function atualizarMeta(
+  id: string,
+  meta: MetaInput
+): Promise<Meta> {
+  const atualizada = await salvarMeta(id, converterMetaInput(meta));
+  return converterMeta(atualizada);
 }
 
-export function buscarMeta(id: string): Meta | undefined {
-  return listarMetas().find((meta) => meta.id === id);
-}
-
-export function atualizarMeta(id: string, dados: MetaInput): void {
-  const metas = listarMetas().map((meta) =>
-    meta.id === id ? { ...meta, ...dados } : meta
-  );
-  salvarMetas(metas);
-}
-
-export function excluirMeta(id: string): void {
-  const metas = listarMetas().filter((meta) => meta.id !== id);
-  salvarMetas(metas);
+export async function excluirMeta(id: string): Promise<void> {
+  await removerMeta(id);
 }

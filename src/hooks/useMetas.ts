@@ -1,37 +1,44 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
-import type { Meta } from "@/types/meta";
+import { useCallback, useState } from "react";
+import type { Meta, MetaInput } from "@/types/meta";
 import {
-  EVENTO_METAS,
   atualizarMeta,
-  converterMetas,
   criarMeta,
   excluirMeta,
-  lerMetasTexto,
+  listarMetas,
 } from "@/services/metas-service";
 
-function assinar(aoMudar: () => void) {
-  window.addEventListener(EVENTO_METAS, aoMudar);
-  window.addEventListener("storage", aoMudar);
-  return () => {
-    window.removeEventListener(EVENTO_METAS, aoMudar);
-    window.removeEventListener("storage", aoMudar);
-  };
-}
-
-function textoNoServidor(): string {
-  return "[]";
-}
-
 export function useMetas() {
-  const texto = useSyncExternalStore(assinar, lerMetasTexto, textoNoServidor);
-  const metas = useMemo<Meta[]>(() => converterMetas(texto), [texto]);
+  const [metas, setMetas] = useState<Meta[]>([]);
+
+  const carregar = useCallback(async () => {
+    const metasCarregadas = await listarMetas();
+    setMetas(metasCarregadas);
+  }, []);
+
+  const criar = useCallback(async (dados: MetaInput) => {
+    const metaCriada = await criarMeta(dados);
+    setMetas((atuais) => [metaCriada, ...atuais]);
+  }, []);
+
+  const atualizar = useCallback(async (id: string, dados: MetaInput) => {
+    const metaAtualizada = await atualizarMeta(id, dados);
+    setMetas((atuais) =>
+      atuais.map((meta) => (meta.id === id ? metaAtualizada : meta))
+    );
+  }, []);
+
+  const excluir = useCallback(async (id: string) => {
+    await excluirMeta(id);
+    setMetas((atuais) => atuais.filter((meta) => meta.id !== id));
+  }, []);
 
   return {
     metas,
-    criar: criarMeta,
-    atualizar: atualizarMeta,
-    excluir: excluirMeta,
+    carregar,
+    criar,
+    atualizar,
+    excluir,
   };
 }

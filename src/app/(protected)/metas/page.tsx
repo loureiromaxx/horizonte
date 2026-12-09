@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MetaModal } from "@/components/MetaModal";
 import { useMetas } from "@/hooks/useMetas";
 import { usePlano } from "@/hooks/usePlano";
@@ -28,7 +28,7 @@ function mesesAteData(dataStr: string): number | null {
 }
 
 export default function MetasPage() {
-  const { metas, criar, atualizar, excluir } = useMetas();
+  const { metas, carregar, criar, atualizar, excluir } = useMetas();
   const { plano } = usePlano();
 
   const [modalAberto, setModalAberto] = useState(false);
@@ -37,6 +37,13 @@ export default function MetasPage() {
 
   const calculosPlano = useMemo(() => calcularPlanoCompleto(plano), [plano]);
   const marcos = useMemo(() => calcularMarcos(plano), [plano]);
+
+  useEffect(() => {
+    carregar().catch((error: unknown) => {
+      console.error("Erro ao carregar as metas.", error);
+      setMensagemFeedback("Ocorreu um erro ao carregar suas metas. Tente novamente.");
+    });
+  }, [carregar]);
 
   function abrirModalCriacao() {
     setMetaEmEdicao(null);
@@ -53,20 +60,37 @@ export default function MetasPage() {
     setMetaEmEdicao(null);
   }
 
-  function handleSalvarMeta(dados: MetaFormValues, idEdicao?: string) {
+  async function handleSalvarMeta(dados: MetaFormValues, idEdicao?: string) {
     if (idEdicao) {
-      atualizar(idEdicao, dados);
-      setMensagemFeedback(`Meta "${dados.nome}" atualizada com sucesso.`);
+      try {
+        await atualizar(idEdicao, dados);
+        setMensagemFeedback(`Meta "${dados.nome}" atualizada com sucesso.`);
+      } catch (error) {
+        console.error("Erro ao atualizar a meta.", error);
+        setMensagemFeedback("Ocorreu um erro inesperado ao atualizar a meta. Tente novamente.");
+        return;
+      }
     } else {
-      criar(dados);
-      setMensagemFeedback(`Meta "${dados.nome}" adicionada ao seu plano.`);
+      try {
+        await criar(dados);
+        setMensagemFeedback(`Meta "${dados.nome}" adicionada ao seu plano.`);
+      } catch (error) {
+        console.error("Erro ao criar a meta.", error);
+        setMensagemFeedback("Ocorreu um erro inesperado ao criar a meta. Tente novamente.");
+        return;
+      }
     }
     fecharModal();
   }
 
-  function handleExcluirMeta(meta: Meta) {
-    excluir(meta.id);
-    setMensagemFeedback(`Meta "${meta.nome}" removida.`);
+  async function handleExcluirMeta(meta: Meta) {
+    try {
+      await excluir(meta.id);
+      setMensagemFeedback(`Meta "${meta.nome}" removida.`);
+    } catch (error) {
+      console.error("Erro ao remover a meta.", error);
+      setMensagemFeedback("Ocorreu um erro inesperado ao remover a meta. Tente novamente.");
+    }
   }
 
   return (

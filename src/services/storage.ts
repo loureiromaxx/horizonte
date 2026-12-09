@@ -26,7 +26,6 @@ export async function addMeta(meta: INovaMeta) {
 }
 
 export async function updateMeta(id: string, meta: Partial<INovaMeta>) {
-
     if (Object.keys(meta).length === 0) {
         throw new Error("Nenhum dado foi informado para atualização.");
     }
@@ -48,6 +47,8 @@ export async function deleteMeta(id: string) {
     .from('metas')
     .delete()
     .eq('id', id)
+    .select('id')
+    .single()
 
     if (error) throw error;
 }

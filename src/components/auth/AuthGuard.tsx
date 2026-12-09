@@ -9,8 +9,6 @@ export function AuthGuard({children}: {children: React.ReactNode}) {
     const router = useRouter();
 
     useEffect(() => {
-        console.log(loading);
-        console.log(user);
         if (!loading && !user) {
             openAuth('login');
             router.replace('/');
