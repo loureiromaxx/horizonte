@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 
 export default function RegisterForm() {
   const router = useRouter();
-  const { openAuth } = useAuth();
+  const { openAuth, closeAuth } = useAuth();
 
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -64,6 +64,8 @@ export default function RegisterForm() {
     }
 
     router.replace('/onboarding');
+    closeAuth();
+    
     } catch (e) {
       console.error('Erro ao se cadastrar:', e);
       setErro("Ocorreu um erro inesperado ao cadastrar a conta.");

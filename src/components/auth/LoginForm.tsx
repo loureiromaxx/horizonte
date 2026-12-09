@@ -8,7 +8,7 @@ import { getProfile, isProfileCompleted } from "@/services/storage";
 
 export default function LoginForm() {
   const router = useRouter();
-  const { openAuth } = useAuth();
+  const { openAuth, closeAuth } = useAuth();
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -47,6 +47,7 @@ export default function LoginForm() {
     router.replace(
       isProfileCompleted(profile) ? '/dashboard' : '/onboarding'
     );
+    closeAuth();
     } catch (e) {
       console.error('Erro ao fazer login:', e);
       setErro("Ocorreu um erro inesperado ao entrar na conta.");

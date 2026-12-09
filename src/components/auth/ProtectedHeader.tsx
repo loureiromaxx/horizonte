@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/app/_context/AuthContext";
+import Logo from "../Logo";
 
 const links = [
   { href: "/dashboard", label: "Dashboard" },
@@ -37,14 +38,7 @@ export function ProtectedHeader() {
 
   return (
     <header className="sticky top-0 z-40 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-white px-4 py-3 sm:px-6 lg:flex-nowrap lg:gap-12 lg:px-14 lg:py-0">
-      <Link href="/" className="inline-flex min-w-0 items-center gap-2.5 no-underline">
-        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-          <circle cx="14" cy="14" r="14" fill="#133F55" />
-          <path d="M5 17.5h18" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-          <path d="M8.5 17.5a5.5 5.5 0 0 1 11 0" fill="#F0A33B" />
-        </svg>
-        <span className="font-display text-[22px] font-bold tracking-tight">Horizonte</span>
-      </Link>
+      <Logo />
 
       <nav className="order-last flex basis-full justify-between gap-1.5 lg:order-none lg:flex-1 lg:justify-center lg:gap-8">
         {links.map(({ href, label }) => {
